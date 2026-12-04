@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>观察档案 · 第拾柒号</title>
+<style>
+  :root {
+    --bg: #0d0c0a;
+    --paper: #f4ecd9;
+    --ink: #2f2418;
+    --wood: #4b3627;
+    --wood-light: #6b4d36;
+    --red: #d0261a;
+    --dim: #7a6a50;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: #cfc6b4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body { padding: 20px 14px 50px; }
+  h1, h2, h3 { font-family: Georgia, "Songti SC", "SimSun", serif; font-weight: 600; letter-spacing: 0.05em; }
+  .hidden { display: none !important; }
+
+  .glitch { animation: glitchShake 0.35s steps(2) 1; }
+  @keyframes glitchShake {
+    0% { transform: translate(0,0); filter: none; }
+    20% { transform: translate(-3px,1px); filter: hue-rotate(20deg) contrast(1.4); }
+    40% { transform: translate(3px,-2px); filter: invert(0.08); }
+    60% { transform: translate(-2px,2px); filter: hue-rotate(-20deg); }
+    80% { transform: translate(2px,-1px); }
+    100% { transform: translate(0,0); filter: none; }
+  }
+
+  #boot {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    color: #7a6a50;
+    padding: 20px;
+    transition: opacity 0.9s ease;
+  }
+  #boot.hidden { opacity: 0; pointer-events: none; }
+
+  .boot-line {
+    opacity: 0;
+    animation: bootIn 0.55s ease forwards;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .boot-line.big {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: 30px;
+    letter-spacing: 0.16em;
+    color: #c9b98f;
+    margin: 18px 0 10px;
+  }
+  .boot-role {
+    opacity: 0;
+    animation: bootIn 0.7s ease forwards;
+    font-size: 13px;
+    color: #b9a887;
+    letter-spacing: 0.08em;
+    line-height: 2;
+    text-align: center;
+    margin: 22px 0 28px;
+    max-width: 420px;
+    border-top: 1px solid #2a241c;
+    border-bottom: 1px solid #2a241c;
+    padding: 14px 0;
+  }
+  #boot1 { animation-delay: 0.4s; }
+  #boot2 { animation-delay: 1.1s; }
+  #boot3 { animation-delay: 1.9s; }
+  #boot4 { animation-delay: 2.5s; }
+  #boot5 { animation-delay: 3.1s; }
+  #startBtn {
+    opacity: 0;
+    animation: bootIn 0.6s ease forwards;
+    animation-delay: 4.4s;
+    padding: 12px 40px;
+    font-size: 13px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    letter-spacing: 0.28em;
+    color: #e8d6b0;
+    background: transparent;
+    border: 1px solid #5a4a32;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  #startBtn:hover { background: rgba(176,136,80,0.12); border-color: #8a6a48; }
+  @keyframes bootIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .main-content {
+    max-width: 820px;
+    margin: 0 auto;
+    animation: fadeIn 1.2s ease;
+  }
+  .header {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2a241c;
+  }
+  .archive-label {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #6a5a40;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    color: #e8d6b0;
+    letter-spacing: 0.1em;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #8a7a5e;
+    letter-spacing: 0.1em;
+  }
+  .easter-egg {
+    margin-top: 10px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    color: var(--red);
+    letter-spacing: 0.08em;
+    animation: fadeIn 1s ease;
+  }
+
+  .frame-wrap { display: flex; justify-content: center; margin: 0 0 16px; }
+  .frame-outer {
+    width: 100%;
+    max-width: 620px;
+    background: linear-gradient(135deg, var(--wood-light), var(--wood) 45%, #38281c);
+    padding: 10px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.04), 0 12px 36px rgba(0,0,0,0.7);
+    position: relative;
+  }
+  .frame-inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f4ecd9;
+    overflow: hidden;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='1.5' fill='%23a04020'/><line x1='10' y1='2' x2='10' y2='7' stroke='%23a04020' stroke-width='1'/><line x1='10' y1='13' x2='10' y2='18' stroke='%23a04020' stroke-width='1'/><line x1='2' y1='10' x2='7' y2='10' stroke='%23a04020' stroke-width='1'/><line x1='13' y1='10' x2='18' y2='10' stroke='%23a04020' stroke-width='1'/></svg>") 10 10, crosshair;
+    touch-action: none;
+    box-shadow: inset 0 0 40px rgba(120, 90, 50, 0.3);
+  }
+  .frame-inner svg { display: block; width: 100%; height: 100%; }
+
+  .darkness {
+    position: absolute; inset: 0;
+    background: #050403;
+    opacity: 0;
+    transition: opacity 4s ease;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .ink-dot {
+    position: absolute;
+    width: 4px; height: 4px;
+    margin-left: -2px; margin-top: -2px;
+    border-radius: 50%;
+    background: rgba(110, 75, 35, 0.3);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .frame-whisper {
+    position: absolute;
+    top: 10%; right: 6%;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: clamp(13px, 2vw, 18px);
+    color: rgba(210, 60, 30, 0.92);
+    letter-spacing: 0.16em;
+    opacity: 0;
+    animation: whisperIn 2.2s ease 0.3s forwards;
+    pointer-events: none;
+    z-index: 7;
+    text-shadow: 0 0 12px rgba(210, 60, 30, 0.7);
+  }
+
+  #eyes { opacity: 0; transition: opacity 1.6s ease; }
+  #eyes.on { opacity: 1; }
+
+  .frame-blackout {
+    position: absolute; inset: 0;
+    background: #050403;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    z-index: 10;
+    opacity: 0;
+    animation: blackoutIn 1.4s ease 0.15s forwards;
+  }
+  .blackout-text {
+    max-width: 420px; text-align: center;
+    color: #a89066;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: clamp(13px, 2vw, 17px);
+    line-height: 2;
+    letter-spacing: 0.1em;
+  }
+
+  .archive-record {
+    background: #0e0c0a;
+    border: 1px solid #2a241c;
+    border-radius: 3px;
+    padding: 16px 18px 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55), inset 0 0 40px rgba(0,0,0,0.5);
+  }
+  .record-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px; margin-bottom: 10px;
+    border-bottom: 1px dashed #2a241c;
+  }
+  .record-head h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #a89066;
+    letter-spacing: 0.16em;
+    font-family: "SFMono-Regular", Consolas, monospace;
+  }
+  .record-head span {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    color: #5a4a32;
+    letter-spacing: 0.08em;
+  }
+
+  .record-list {
+    max-height: 340px;
+    overflow-y: auto;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "PingFang SC", monospace;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: #c9b98f;
+    scrollbar-width: thin;
+    scrollbar-color: #3a3020 transparent;
+  }
+  .record-list::-webkit-scrollbar { width: 6px; }
+  .record-list::-webkit-scrollbar-thumb { background: #3a3020; border-radius: 3px; }
+
+  .record-item {
+    padding: 7px 0;
+    border-bottom: 1px dashed #221e16;
+    animation: fadeIn 0.35s ease;
+  }
+  .record-item:last-child { border-bottom: none; }
+
+  .record-item .tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 1px 7px;
+    margin-right: 8px;
+    border-radius: 2px;
+    vertical-align: 1px;
+    font-weight: 600;
+  }
+
+  .record-item.normal .tag { background: #2a2418; color: #8a7a5e; }
+
+  .record-item.anomaly {
+    color: #ff3b28;
+    font-weight: 700;
+    background: rgba(208, 38, 26, 0.08);
+    padding: 10px 12px;
+    margin: 6px 0;
+    border-left: 4px solid #ff3b28;
+    border-radius: 0 3px 3px 0;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 10px rgba(255, 59, 40, 0.35);
+    animation: anomalyPulse 1.4s ease-in-out infinite alternate;
+  }
+  .record-item.anomaly .tag { background: #ff3b28; color: #1a0603; }
+  @keyframes anomalyPulse {
+    from { box-shadow: inset 0 0 0 1px rgba(255,59,40,0.1); }
+    to { box-shadow: inset 0 0 18px rgba(255,59,40,0.28); }
+  }
+
+  .record-item.reply {
+    color: #8a7a5e;
+    font-style: italic;
+    padding-left: 10px;
+    border-left: 3px solid #4a3a22;
+  }
+  .record-item.reply .tag { background: #2a2418; color: #8a7a5e; }
+
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(3, 2, 1, 0.94);
+    backdrop-filter: blur(3px);
+    z-index: 400;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 480px;
+    background: #0a0806;
+    border: 1px solid #4a3020;
+    border-radius: 4px;
+    padding: 30px 26px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.9), inset 0 0 60px rgba(80,20,10,0.15);
+    text-align: center;
+    animation: modalIn 0.7s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-box h3 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    color: #e8d6b0;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
+  }
+  .modal-box p {
+    margin: 0 0 24px;
+    color: #b3a488;
+    font-size: 14px;
+    line-height: 2;
+  }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .modal-actions button {
+    flex: 1 1 150px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    letter-spacing: 0.16em;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: background 0.2s ease;
+  }
+  #stayBtn { background: #2a1008; color: #ff8a70; border-color: #6a2a18; }
+  #stayBtn:hover { background: #3a160c; }
+  #leaveBtn { background: #1a1a1a; color: #a89066; border-color: #3a3020; }
+  #leaveBtn:hover { background: #262218; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes whisperIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blackoutIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes flashBg {
+    0%, 100% { background-color: var(--bg); }
+    40% { background-color: #3a0805; }
+    70% { background-color: #1a0603; }
+  }
+  body.flash { animation: flashBg 0.6s ease; }
+
+  @media (max-width: 620px) {
+    body { padding: 14px 10px 34px; }
+    .header h1 { font-size: 20px; }
+    .record-list { max-height: 280px; font-size: 13.5px; }
+    .record-item.anomaly { font-size: 15px; }
+    .modal-actions button { flex: 1 1 100%; }
+    .boot-line.big { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="boot-line" id="boot1">市博物馆 · 古画修复室</div>
+  <div class="boot-line" id="boot2">观察档案 · 第拾柒号</div>
+  <div class="boot-line big" id="boot3">寒江独钓图</div>
+  <div class="boot-line" id="boot4">宋 · 佚名 · 绢本水墨 · 修复中</div>
+  <div class="boot-role" id="boot5">
+    身份：古画修复室观察员<br>
+    任务：观察画中变化，记录异常<br>
+    注意：本档案将自动记录你的视线停留位置与时长
+  </div>
+  <button id="startBtn" type="button">开始观察</button>
+</div>
+
+<div class="main-content hidden" id="mainContent">
+  <header class="header">
+    <div class="archive-label" id="archiveLabel">观察档案 · 第拾柒号</div>
+    <h1 id="mainTitle">寒江独钓图</h1>
+    <div class="subtitle" id="mainSubtitle">宋 · 佚名 · 修复中 · 观察员记录</div>
+  </header>
+
+  <div class="frame-wrap">
+    <div class="frame-outer">
+      <div class="frame-inner" id="leftFrame">
+        <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-label="寒江独钓图">
+          <defs>
+            <filter id="paperTex" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" result="n"/>
+              <feColorMatrix in="n" type="saturate" values="0"/>
+              <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+              <feBlend in="SourceGraphic" mode="multiply"/>
+            </filter>
+            <linearGradient id="inkFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8a8372" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#8a8372" stop-opacity="0.06"/>
+            </linearGradient>
+            <linearGradient id="inkMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5f5a4c" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#5f5a4c" stop-opacity="0.1"/>
+            </linearGradient>
+            <linearGradient id="inkNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3e3a30" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#3e3a30" stop-opacity="0.18"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d9d2bf" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#f4ecd9" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="redGlow">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <rect width="800" height="450" fill="#f4ecd9"/>
+          <rect width="800" height="450" fill="#f4ecd9" filter="url(#paperTex)" opacity="0.9"/>
+
+          <path d="M0 205 L60 150 L110 178 L160 120 L215 172 L270 135 L330 185 L390 155 L450 200 L540 170 L620 205 L700 175 L800 210 L800 450 L0 450 Z" fill="url(#inkFar)"/>
+          <g stroke="#7a7466" stroke-opacity="0.18" stroke-width="1.2" fill="none">
+            <path d="M120 160 L150 200 M200 150 L225 195 M300 165 L325 205 M420 175 L445 215 M560 185 L585 220"/>
+          </g>
+
+          <path d="M0 280 L50 235 L95 262 L145 215 L200 265 L255 232 L310 278 L370 245 L430 285 L500 255 L570 290 L650 260 L720 295 L800 270 L800 450 L0 450 Z" fill="url(#inkMid)"/>
+          <g stroke="#5a5548" stroke-opacity="0.22" stroke-width="1.3" fill="none">
+            <path d="M70 250 L95 285 M150 235 L175 275 M240 252 L265 290 M340 262 L365 300 M455 270 L480 305 M590 275 L615 310"/>
+          </g>
+
+          <path d="M0 360 L45 328 L95 348 L140 315 L195 352 L250 330 L300 365 L360 345 L420 370 L500 350 L580 375 L660 352 L740 378 L800 360 L800 450 L0 450 Z" fill="url(#inkNear)"/>
+          <g stroke="#2f2b22" stroke-opacity="0.3" stroke-width="1.4" fill="none">
+            <path d="M60 340 L80 372 M160 330 L180 366 M270 342 L290 375 M390 352 L410 382 M520 356 L540 388 M640 360 L660 392"/>
+          </g>
+
+          <rect x="0" y="370" width="800" height="80" fill="url(#water)"/>
+          <g stroke="#8a9aa8" stroke-opacity="0.22" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <path d="M40 392 Q110 386 180 392 T320 392"/>
+            <path d="M120 410 Q200 404 280 410 T440 410"/>
+            <path d="M430 398 Q510 392 590 398 T750 398"/>
+            <path d="M260 424 Q340 418 420 424 T580 424"/>
+          </g>
+
+          <g id="fisherman" transform="translate(380, 350)">
+            <ellipse cx="0" cy="30" rx="52" ry="6" fill="#6a6455" opacity="0.12"/>
+            <path d="M-48 8 Q0 22 48 8 Q42 18 0 22 Q-42 18 -48 8 Z" fill="#3a2c1e" opacity="0.88"/>
+            <path d="M-48 8 Q0 16 48 8" stroke="#241a10" stroke-width="1.6" fill="none" opacity="0.6"/>
+            <path d="M-22 8 Q-22 -6 -6 -8 Q10 -6 12 8 Z" fill="#4a3a28" opacity="0.75"/>
+            <path d="M14 6 Q22 -2 30 6 L28 26 Q22 30 16 26 Z" fill="#2f2418" opacity="0.92"/>
+            <path d="M12 -2 Q22 -14 32 -2 Q28 3 22 3 Q16 3 12 -2 Z" fill="#241b11" opacity="0.95"/>
+            <line x1="28" y1="4" x2="86" y2="22" stroke="#2a2014" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            <line x1="86" y1="22" x2="88" y2="52" stroke="#2a2014" stroke-width="1" opacity="0.45"/>
+            <ellipse cx="88" cy="54" rx="7" ry="2.2" fill="none" stroke="#5a6a78" stroke-width="1" opacity="0.35"/>
+            <g id="eyes" filter="url(#redGlow)">
+              <circle cx="20" cy="-6" r="1.8" fill="#ff2a18"/>
+              <circle cx="26" cy="-6" r="1.8" fill="#ff2a18"/>
+            </g>
+          </g>
+        </svg>
+        <div class="darkness" id="darkness"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="archive-record">
+    <div class="record-head">
+      <h3>修复观察日志</h3>
+      <span id="recordStatus">记录中</span>
+    </div>
+    <div class="record-list" id="recordList"></div>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>不如，你便留下与我做伴？</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button id="stayBtn" type="button">继续看</button>
+      <button id="leaveBtn" type="button">合上画框</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var boot = document.getElementById('boot');
+  var startBtn = document.getElementById('startBtn');
+  var mainContent = document.getElementById('mainContent');
+  var archiveLabel = document.getElementById('archiveLabel');
+  var mainTitle = document.getElementById('mainTitle');
+  var mainSubtitle = document.getElementById('mainSubtitle');
+  var leftFrame = document.getElementById('leftFrame');
+  var fisherman = document.getElementById('fisherman');
+  var eyes = document.getElementById('eyes');
+  var darkness = document.getElementById('darkness');
+  var recordList = document.getElementById('recordList');
+  var recordStatus = document.getElementById('recordStatus');
+  var modal = document.getElementById('modal');
+  var modalText = document.getElementById('modalText');
+  var stayBtn = document.getElementById('stayBtn');
+  var leaveBtn = document.getElementById('leaveBtn');
+
+  /* ===== 音效 ===== */
+  var audioCtx = null;
+  var droneOscs = [];
+  var heartbeatTimer = null;
+
+  function initAudio() {
+    if (audioCtx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { audioCtx = new AC(); } catch (e) { return; }
+    var freqs = [38, 43, 52];
+    freqs.forEach(function (f, i) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gain.gain.value = 0.018 + i * 0.006;
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      droneOscs.push({ osc: osc, gain: gain, base: 0.018 + i * 0.006 });
+    });
+    heartbeatTimer = setInterval(heartbeat, 1400);
+  }
+
+  function heartbeat() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(64, t);
+    osc.frequency.exponentialRampToValueAtTime(28, t + 0.22);
+    gain.gain.setValueAtTime(0.09, t);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.32);
+  }
+
+  function typeTick() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 1600 + Math.random() * 600;
+    gain.gain.setValueAtTime(0.012, t);
+    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.025);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.03);
+  }
+
+  function scare() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var bufSize = Math.floor(audioCtx.sampleRate * 0.6);
+    var buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2);
+    }
+    var src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    var gN = audioCtx.createGain();
+    gN.gain.value = 0.14;
+    src.connect(gN).connect(audioCtx.destination);
+    src.start(t);
+
+    var osc = audioCtx.createOscillator();
+    var gO = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(38, t + 0.7);
+    gO.gain.setValueAtTime(0.07, t);
+    gO.gain.exponentialRampToValueAtTime(0.0008, t + 0.8);
+    osc.connect(gO).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.85);
+  }
+
+  function swell() {
+    if (!audioCtx) return;
+    droneOscs.forEach(function (d) {
+      try { d.gain.gain.linearRampToValueAtTime(d.base * 3, audioCtx.currentTime + 3); } catch (e) {}
+    });
+  }
+
+  function silenceDrone() {
+    if (!audioCtx) return;
+    droneOscs.forEach(function (d) {
+      try { d.gain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3); } catch (e) {}
+    });
+  }
+
+  function killAudio() {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    droneOscs.forEach(function (d) { try { d.osc.stop(); } catch (e) {} });
+    droneOscs = [];
+  }
+
+  /* ===== 状态 ===== */
+  var state = {
+    started: false,
+    ended: false,
+    modalShown: false,
+    watchSeconds: 0,
+    moveCount: 0,
+    recordCount: 0,
+    timerId: null,
+    followMode: false,
+    lastMoveTime: 0,
+    quadrantTime: { 左上: 0, 右上: 0, 左下: 0, 右下: 0 },
+    currentQuadrant: '左上',
+    homeX: 380,
+    homeY: 350,
+    anchorSecond: 0,
+    lookAwayCount: 0,
+    inFrame: false
+  };
+
+  /* ===== 日志 ===== */
+  var logQueue = [];
+  var isTyping = false;
+
+  function addRecord(text, kind, tagText, force) {
+    if (state.ended && !force) return;
+    logQueue.push({ text: text, kind: kind, tagText: tagText });
+    if (!isTyping) processQueue();
+  }
+
+  function processQueue() {
+    if (logQueue.length === 0) { isTyping = false; return; }
+    isTyping = true;
+    var item = logQueue.shift();
+
+    var row = document.createElement('div');
+    row.className = 'record-item ' + (item.kind || 'normal');
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = item.tagText || '观察员记录';
+    row.appendChild(tag);
+    var span = document.createElement('span');
+    row.appendChild(span);
+    recordList.appendChild(row);
+    recordList.scrollTop = recordList.scrollHeight;
+
+    var i = 0;
+    var speed = item.kind === 'anomaly' ? 55 : 24;
+    var timer = setInterval(function () {
+      if (i >= item.text.length) {
+        clearInterval(timer);
+        setTimeout(processQueue, 120);
+        return;
+      }
+      span.textContent += item.text.charAt(i);
+      if (i % 2 === 0) typeTick();
+      i++;
+      recordList.scrollTop = recordList.scrollHeight;
+    }, speed);
+  }
+
+  /* ===== 墨迹点 ===== */
+  function addInkDot(xPct, yPct) {
+    var dots = leftFrame.querySelectorAll('.ink-dot');
+    if (dots.length >= 70) dots[0].remove();
+    var dot = document.createElement('div');
+    dot.className = 'ink-dot';
+    dot.style.left = xPct + '%';
+    dot.style.top = yPct + '%';
+    leftFrame.appendChild(dot);
+  }
+
+  function setFisherman(x, y, scale) {
+    var t = 'translate(' + x + ',' + y + ')';
+    if (scale && scale !== 1) t += ' scale(' + scale + ')';
+    fisherman.setAttribute('transform', t);
+  }
+
+  /* ===== 指针处理 ===== */
+  function handlePointer(clientX, clientY) {
+    if (!state.started || state.ended) return;
+    var rect = leftFrame.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+    var xPct = (x / rect.width) * 100;
+    var yPct = (y / rect.height) * 100;
+    if (xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) return;
+
+    state.moveCount++;
+    state.lastMoveTime = Date.now();
+
+    var q;
+    if (xPct < 50 && yPct < 50) q = '左上';
+    else if (xPct >= 50 && yPct < 50) q = '右上';
+    else if (xPct < 50 && yPct >= 50) q = '左下';
+    else q = '右下';
+    state.currentQuadrant = q;
+
+    addInkDot(xPct, yPct);
+
+    if (state.followMode) {
+      var fx = state.homeX + (xPct - 50) * 1.2;
+      var fy = state.homeY + (yPct - 50) * 0.8;
+      fx = Math.max(260, Math.min(520, fx));
+      fy = Math.max(300, Math.min(390, fy));
+      setFisherman(fx, fy, 1);
+    }
+  }
+
+  leftFrame.addEventListener('mousemove', function (e) {
+    handlePointer(e.clientX, e.clientY);
+  });
+  leftFrame.addEventListener('mouseenter', function () {
+    state.inFrame = true;
+  });
+  leftFrame.addEventListener('mouseleave', function () {
+    if (!state.started || state.ended) return;
+    if (state.inFrame) {
+      state.inFrame = false;
+      state.lookAwayCount++;
+      if (state.lookAwayCount <= 3) {
+        addRecord('观察员移开视线。画中人形仍在原处。', 'normal');
+      }
+    }
+  });
+  leftFrame.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length) {
+      e.preventDefault();
+      handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  /* ===== 象限统计 ===== */
+  function tickQuadrant() {
+    if (!state.started || state.ended) return;
+    if (Date.now() - state.lastMoveTime < 1500) {
+      state.quadrantTime[state.currentQuadrant] += 1;
+    }
+  }
+  function getLongestQuadrant() {
+    var best = '左上', max = -1;
+    for (var k in state.quadrantTime) {
+      if (state.quadrantTime[k] > max) { max = state.quadrantTime[k]; best = k; }
+    }
+    return { name: best, seconds: max };
+  }
+
+  function showFrameWhisper(text) {
+    var el = document.createElement('div');
+    el.className = 'frame-whisper';
+    el.textContent = text;
+    leftFrame.appendChild(el);
+  }
+
+  function glitch() {
+    document.body.classList.add('glitch');
+    setTimeout(function () { document.body.classList.remove('glitch'); }, 400);
+  }
+
+  /* ===== 时间线（修复：必须由 startExperience 启动） ===== */
+  function tick() {
+    if (!state.started || state.ended) return;
+    state.watchSeconds++;
+    tickQuadrant();
+
+    if (state.watchSeconds === 3) {
+      addRecord('画心绢色稳定。画中渔翁保持垂钓姿态，无异常。', 'normal');
+    }
+
+    if (state.watchSeconds === 5) {
+      addRecord('画中渔翁位置出现轻微偏移。疑似绢本变形。', 'normal');
+      state.followMode = true;
+    }
+
+    if (state.watchSeconds === 8) {
+      addRecord('确认异常：观察员视线移动，画中渔翁同步移动。一次不差。', 'normal');
+    }
+
+    if (state.watchSeconds === 11) {
+      silenceDrone();
+      setTimeout(function () {
+        scare();
+        document.body.classList.add('flash');
+        glitch();
+        setTimeout(function () { document.body.classList.remove('flash'); }, 700);
+      }, 500);
+
+      var longest = getLongestQuadrant();
+      setTimeout(function () {
+        addRecord(
+          '你看了我 ' + state.watchSeconds + ' 秒。你停在' + longest.name + '最久。',
+          'anomaly',
+          '非观察员笔迹'
+        );
+        addRecord('这条不是我写的。', 'reply', '观察员回应');
+        swell();
+      }, 600);
+    }
+
+    if (state.watchSeconds === 14) {
+      addRecord('渔翁停止跟随。他不再看水面。', 'normal');
+      setFisherman(state.homeX, state.homeY, 1.6);
+      darkness.style.opacity = '0.6';
+      eyes.classList.add('on');
+      scare();
+      glitch();
+      showFrameWhisper('你在找我。');
+      addRecord('你在找我。', 'anomaly', '非观察员笔迹');
+    }
+
+    if (state.watchSeconds === 16) {
+      darkness.style.opacity = '0.78';
+    }
+
+    if (state.watchSeconds === 17) {
+      showInvitation();
+    }
+  }
+
+  function showInvitation() {
+    if (state.modalShown || state.ended) return;
+    state.modalShown = true;
+    state.anchorSecond = state.watchSeconds;
+    var longest = getLongestQuadrant();
+    modalText.textContent =
+      '你已看了我 ' + state.watchSeconds + ' 秒。' +
+      '你停在' + longest.name + '最久，那里有 ' + longest.seconds + ' 秒。' +
+      '你看了画。现在，画在等你回答。';
+    modal.classList.add('show');
+    recordStatus.textContent = '等待观察员回答';
+    addRecord('不是我在记录。是它在记。', 'reply', '观察员回应');
+  }
+
+  /* ===== 结局 ===== */
+  function addEasterEgg() {
+    var egg = document.createElement('div');
+    egg.className = 'easter-egg';
+    egg.textContent = '锚定时间：第 ' + state.anchorSecond + ' 秒。观看者：你。';
+    document.querySelector('.header').appendChild(egg);
+  }
+
+  function finishStay() {
+    if (state.ended) return;
+    state.ended = true;
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+
+    var svg = leftFrame.querySelector('svg');
+    var you = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    you.setAttribute('transform', 'translate(470, 348)');
+    you.innerHTML =
+      '<path d="M-8 -2 Q0 -12 8 -2 Q4 2 0 2 Q-4 2 -8 -2 Z" fill="rgba(60,35,18,0.9)"/>' +
+      '<path d="M-7 2 Q0 -1 7 2 L5 24 Q0 27 -5 24 Z" fill="rgba(70,44,20,0.85)"/>';
+    svg.appendChild(you);
+
+    archiveLabel.textContent = '观察档案 · 第拾捌号';
+    mainTitle.textContent = '你';
+    mainSubtitle.textContent = '当代 · 佚名 · 已锚定';
+
+    darkness.style.opacity = '0.92';
+    modal.classList.remove('show');
+
+    addRecord('归档完成：观察员已自愿留下。锚定状态：完成。', 'anomaly', '非观察员笔迹', true);
+    recordStatus.textContent = '已归档';
+    addEasterEgg();
+
+    setTimeout(function () {
+      logQueue = [];
+      isTyping = false;
+      recordList.innerHTML = '';
+      var final = document.createElement('div');
+      final.className = 'record-item anomaly';
+      final.innerHTML = '<span class="tag">系统</span><span>刷新也没用。锚定已经写进档案。</span>';
+      recordList.appendChild(final);
+      silenceDrone();
+    }, 3200);
+  }
+
+  function finishLeave() {
+    if (state.ended) return;
+    state.ended = true;
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+
+    var blackout = document.createElement('div');
+    blackout.className = 'frame-blackout';
+    var text = document.createElement('div');
+    text.className = 'blackout-text';
+    text.innerHTML = '合上了。<br>但记录还在。<br>画框里那个轮廓没有消失。';
+    blackout.appendChild(text);
+    leftFrame.appendChild(blackout);
+
+    modal.classList.remove('show');
+    recordStatus.textContent = '锚定未解除';
+    addEasterEgg();
+    silenceDrone();
+
+    /* 修复：结局后追加日志，强制绕过 state.ended 拦截 */
+    setTimeout(function () {
+      addRecord('归档未完成：观察员拒绝了邀请。', 'anomaly', '非观察员笔迹', true);
+    }, 1800);
+    setTimeout(function () {
+      addRecord('但锚定已经发生了。你留下了观看记录。', 'anomaly', '非观察员笔迹', true);
+    }, 4200);
+    setTimeout(function () {
+      addRecord('我会等你再来看。', 'anomaly', '非观察员笔迹', true);
+    }, 6600);
+    setTimeout(function () {
+      addRecord('记录不会停。', 'anomaly', '非观察员笔迹', true);
+    }, 9000);
+  }
+
+  stayBtn.addEventListener('click', function () { scare(); finishStay(); });
+  leaveBtn.addEventListener('click', function () { finishLeave(); });
+
+  /* ===== 启动（关键修复：启动 timer） ===== */
+  function startExperience() {
+    if (state.started) return;
+    state.started = true;
+    state.lastMoveTime = Date.now();
+
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+
+    boot.classList.add('hidden');
+    setTimeout(function () { boot.style.display = 'none'; }, 900);
+    mainContent.classList.remove('hidden');
+
+    addRecord('观察员进入画框区域。观察档案开始记录。', 'normal');
+
+    /* 必须有这一行，否则所有时间线事件不触发 */
+    state.timerId = setInterval(tick, 1000);
+  }
+
+  startBtn.addEventListener('click', startExperience);
+
+})();
+</script>
+</body>
+</html>
